@@ -1,0 +1,17 @@
+# Exclude the massive raw dataset
+weather_data_all_locations.csv
+
+# Keep the processed data (it's small and optimized for the UI)
+!processed/
+
+# Python environment and cache
+__pycache__/
+*.pyc
+.venv/
+env/
+instance/
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db

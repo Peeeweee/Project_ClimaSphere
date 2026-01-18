@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimaSphere | Data Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">C</div>
+                <span>ClimaSphere</span>
+            </div>
+            <nav>
+                <a href="/" class="nav-item active" style="text-decoration: none;"><i class="fas fa-th-large"></i>
+                    <span>Dashboard</span></a>
+                <a href="/about" class="nav-item" style="text-decoration: none;"><i class="fas fa-info-circle"></i>
+                    <span>About Data</span></a>
+                <div class="nav-item"><i class="fas fa-cog"></i> <span>Settings</span></div>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <div class="breadcrumb">DASHBOARD / WEATHER ANALYTICS</div>
+                <h1>ClimaSphere</h1>
+                <div class="header-actions">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="country-search" placeholder="Search country...">
+                    </div>
+                    <select id="metric-filter" class="custom-select">
+                        <option value="T2M">Temperature</option>
+                        <option value="RH2M">Humidity</option>
+                        <option value="PRECTOTCORR">Precipitation</option>
+                        <option value="WS2M">Wind Speed</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- Metrics Row -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <h3>GLOBAL TEMP</h3>
+                    <div class="metric-value" id="val-temp">--°C</div>
+                    <div class="metric-status success" id="val-temp-change">+0.0%</div>
+                    <div class="metric-chart-mini" id="mini-chart-temp"></div>
+                </div>
+                <div class="metric-card">
+                    <h3>HUMIDITY</h3>
+                    <div class="metric-value" id="val-humidity">--%</div>
+                    <p>Avg Relative Humidity</p>
+                    <div class="metric-chart-mini" id="mini-chart-humidity"></div>
+                </div>
+                <div class="metric-card">
+                    <h3>PRECIPITATION</h3>
+                    <div class="metric-value" id="val-precip">--mm</div>
+                    <p>Max Peak Recorded</p>
+                    <div class="metric-chart-mini" id="mini-chart-precip"></div>
+                </div>
+                <div class="metric-card">
+                    <h3>WIND SPEED</h3>
+                    <div class="metric-value" id="val-wind">--m/s</div>
+                    <p>Global Avg Speed</p>
+                    <div class="metric-chart-mini" id="mini-chart-wind"></div>
+                </div>
+            </section>
+
+            <!-- Main Charts Row -->
+            <section class="charts-row">
+                <div class="chart-card large">
+                    <div class="chart-header">
+                        <h2>Temperature Evolution</h2>
+                        <select class="custom-select">
+                            <option>Monthly</option>
+                            <option>Yearly</option>
+                        </select>
+                    </div>
+                    <div id="temp-main-chart" class="main-chart"></div>
+                </div>
+                <div class="chart-card sidebar-chart">
+                    <h2>Hotspots Analysis</h2>
+                    <div id="hotspots-chart" class="mini-chart"></div>
+                </div>
+            </section>
+
+            <!-- Bottom Row -->
+            <section class="bottom-row">
+                <div class="chart-card">
+                    <h2>Precipitation Trends</h2>
+                    <div id="precip-chart" class="bottom-chart"></div>
+                </div>
+                <div class="chart-card">
+                    <h2>Humidity vs Wind</h2>
+                    <div id="correlation-chart" class="bottom-chart"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+
+</html>
