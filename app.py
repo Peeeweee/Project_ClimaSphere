@@ -7,10 +7,18 @@ app = Flask(__name__)
 # Helper function to load processed data
 def get_dashboard_data():
     try:
-        # Load monthly trends
+        # Load core files
         trends_df = pd.read_csv('processed/monthly_global_trends.csv')
-        # Load country summaries
         countries_df = pd.read_csv('processed/country_summaries.csv')
+        
+        # Load new specialized files (if exist)
+        season_data = []
+        if os.path.exists('processed/seasonality.csv'):
+            season_data = pd.read_csv('processed/seasonality.csv').to_dict(orient='records')
+            
+        regional_data = []
+        if os.path.exists('processed/regional_dist.csv'):
+            regional_data = pd.read_csv('processed/regional_dist.csv').to_dict(orient='records')
         
         # Format trends for JSON
         trends_data = trends_df.to_dict(orient='records')
@@ -34,7 +42,9 @@ def get_dashboard_data():
         return {
             "trends": trends_data,
             "metrics": metrics,
-            "top_countries": top_countries
+            "top_countries": top_countries,
+            "seasonality": season_data,
+            "regional_dist": regional_data
         }
     except Exception as e:
         print(f"Data loading error: {e}")

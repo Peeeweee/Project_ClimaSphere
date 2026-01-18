@@ -31,14 +31,17 @@ async function fetchData() {
 
         if (dashboardData.error) {
             console.error(dashboardData.error);
-            showError("Data not ready. Still processing common trends...");
+            showError("Data not ready. Please ensure preprocessing is complete.");
             return;
         }
 
         updateMetrics(dashboardData.metrics);
         renderMainChart(dashboardData.trends);
+        renderSeasonality(dashboardData.seasonality);
+        renderAnomalies(dashboardData.trends);
         renderHotspots(dashboardData.top_countries);
-        renderBottomCharts(dashboardData.trends);
+        renderRegionalDist(dashboardData.regional_dist);
+        renderCorrelation(dashboardData.trends);
 
     } catch (error) {
         console.error("Error fetching dashboard data:", error);
@@ -57,39 +60,106 @@ const darkLayout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: { color: '#8c8c8c', family: 'Outfit, sans-serif' },
-    margin: { t: 20, r: 20, b: 40, l: 40 },
+    margin: { t: 10, r: 10, b: 40, l: 40 },
     xaxis: { gridcolor: '#2a2a2a', zeroline: false },
     yaxis: { gridcolor: '#2a2a2a', zeroline: false }
+};
+
+const metricLabels = {
+    'T2M': { color: '#a8f042', name: 'Temperature' },
+    'RH2M': { color: '#42a8f0', name: 'Humidity' },
+    'PRECTOTCORR': { color: '#ff9d42', name: 'Precipitation' },
+    'WS2M': { color: '#ffffff', name: 'Wind Speed' }
 };
 
 function renderMainChart(trends, metric = 'T2M') {
     const dates = trends.map(d => d.Date);
     const values = trends.map(d => d[metric]);
 
-    const labels = {
-        'T2M': { color: '#a8f042', name: 'Temperature' },
-        'RH2M': { color: '#42a8f0', name: 'Humidity' },
-        'PRECTOTCORR': { color: '#ff9d42', name: 'Precipitation' },
-        'WS2M': { color: '#ffffff', name: 'Wind Speed' }
-    };
-
     const trace = {
         x: dates,
         y: values,
-        name: labels[metric].name,
+        name: metricLabels[metric].name,
         type: 'scatter',
         mode: 'lines',
-        line: { color: labels[metric].color, width: 3, shape: 'spline' },
+        line: { color: metricLabels[metric].color, width: 3, shape: 'spline' },
         fill: 'tozeroy',
-        fillcolor: `${labels[metric].color}11`
+        fillcolor: `${metricLabels[metric].color}11`
     };
 
     const layout = {
         ...darkLayout,
-        yaxis: { ...darkLayout.yaxis, title: labels[metric].name }
+        yaxis: { ...darkLayout.yaxis, title: metricLabels[metric].name }
     };
 
     Plotly.newPlot('temp-main-chart', [trace], layout);
+}
+
+function renderSeasonality(seasonality) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const traceHist = {
+        x: months,
+        y: seasonality.map(d => d.Historical_Avg),
+        name: '30yr Avg',
+        type: 'bar',
+        marker: { color: '#ffffff22' }
+    };
+
+    const traceCurr = {
+        x: months,
+        y: seasonality.map(d => d.Current_Avg),
+        name: 'Current Year',
+        type: 'bar',
+        marker: { color: '#a8f042' }
+    };
+
+    const layout = {
+        ...darkLayout,
+        barmode: 'group',
+        xaxis: { ...darkLayout.xaxis, type: 'category' },
+        legend: { orientation: 'h', y: -0.2 }
+    };
+
+    Plotly.newPlot('seasonality-chart', [traceHist, traceCurr], layout);
+}
+
+function renderAnomalies(trends) {
+    const hotPoints = trends.filter(d => d.Anomaly === 'Hot');
+    const coldPoints = trends.filter(d => d.Anomaly === 'Cold');
+    const normalPoints = trends.filter(d => d.Anomaly === 'Normal');
+
+    const traceNormal = {
+        x: normalPoints.map(d => d.Date),
+        y: normalPoints.map(d => d.T2M),
+        mode: 'markers',
+        name: 'Normal',
+        marker: { color: '#ffffff22', size: 6 }
+    };
+
+    const traceHot = {
+        x: hotPoints.map(d => d.Date),
+        y: hotPoints.map(d => d.T2M),
+        mode: 'markers',
+        name: 'Hot Anomaly',
+        marker: { color: '#ff4242', size: 10, symbol: 'diamond' }
+    };
+
+    const traceCold = {
+        x: coldPoints.map(d => d.Date),
+        y: coldPoints.map(d => d.T2M),
+        mode: 'markers',
+        name: 'Cold Anomaly',
+        marker: { color: '#42a8f0', size: 10, symbol: 'diamond' }
+    };
+
+    const layout = {
+        ...darkLayout,
+        xaxis: { ...darkLayout.xaxis, type: 'date' },
+        legend: { orientation: 'h', y: -0.2 }
+    };
+
+    Plotly.newPlot('anomaly-chart', [traceNormal, traceHot, traceCold], layout);
 }
 
 function renderHotspots(countries) {
@@ -101,37 +171,58 @@ function renderHotspots(countries) {
         x: values,
         type: 'bar',
         orientation: 'h',
-        marker: { color: '#ff9d42', borderwidth: 0 }
+        marker: { color: '#ff9d42' }
     };
 
     const layout = {
         ...darkLayout,
         xaxis: { ...darkLayout.xaxis, type: 'linear' },
         yaxis: { type: 'category' },
-        margin: { l: 100, t: 20, r: 20, b: 40 }
+        margin: { l: 80, t: 10, r: 10, b: 40 }
     };
     Plotly.newPlot('hotspots-chart', [trace], layout);
 }
 
-function renderBottomCharts(trends) {
-    // Precipitation
-    const precipTrace = {
-        x: trends.map(d => d.Date),
-        y: trends.map(d => d.PRECTOTCORR),
-        type: 'bar',
-        marker: { color: '#42a8f0' }
+function renderRegionalDist(zones) {
+    const trace = {
+        labels: zones.map(d => d.Zone),
+        values: zones.map(d => d.Count),
+        type: 'pie',
+        hole: 0.6,
+        marker: { colors: ['#ff9d42', '#a8f042', '#42a8f0'] },
+        textinfo: 'label+percent'
     };
-    Plotly.newPlot('precip-chart', [precipTrace], darkLayout);
 
-    // Humidity vs Wind
-    const correlationTrace = {
+    const layout = {
+        ...darkLayout,
+        showlegend: false
+    };
+
+    Plotly.newPlot('regional-chart', [trace], layout);
+}
+
+function renderCorrelation(trends) {
+    const trace = {
         x: trends.map(d => d.WS2M),
         y: trends.map(d => d.RH2M),
         mode: 'markers',
         type: 'scatter',
-        marker: { color: '#a8f042', size: 8, opacity: 0.6 }
+        marker: {
+            color: trends.map(d => d.T2M),
+            size: trends.map(d => d.PRECTOTCORR * 8 + 5),
+            colorscale: 'Viridis',
+            showscale: false
+        },
+        text: trends.map(d => `Temp: ${d.T2M.toFixed(1)}°C<br>Rain: ${d.PRECTOTCORR.toFixed(1)}mm`)
     };
-    Plotly.newPlot('correlation-chart', [correlationTrace], darkLayout);
+
+    const layout = {
+        ...darkLayout,
+        xaxis: { ...darkLayout.xaxis, title: 'Wind Speed (m/s)', type: 'linear' },
+        yaxis: { ...darkLayout.yaxis, title: 'Humidity (%)', type: 'linear' }
+    };
+
+    Plotly.newPlot('correlation-chart', [trace], layout);
 }
 
 // Handle resizing
@@ -143,12 +234,7 @@ window.addEventListener('resize', function () {
 function showError(msg) {
     const main = document.querySelector('.main-content');
     const alert = document.createElement('div');
-    alert.style.padding = '20px';
-    alert.style.background = '#ff424222';
-    alert.style.border = '1px solid #ff4242';
-    alert.style.color = '#ff4242';
-    alert.style.borderRadius = '12px';
-    alert.style.marginBottom = '20px';
+    alert.className = 'error-alert';
     alert.innerText = msg;
     main.prepend(alert);
 }

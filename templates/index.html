@@ -80,30 +80,49 @@
 
             <!-- Main Charts Row -->
             <section class="charts-row">
-                <div class="chart-card large">
+                <div class="chart-card">
                     <div class="chart-header">
-                        <h2>Temperature Evolution</h2>
-                        <select class="custom-select">
-                            <option>Monthly</option>
-                            <option>Yearly</option>
-                        </select>
+                        <h2>Trends Evolution</h2>
+                        <!-- Filter is already in header, we can use that -->
                     </div>
                     <div id="temp-main-chart" class="main-chart"></div>
                 </div>
-                <div class="chart-card sidebar-chart">
-                    <h2>Hotspots Analysis</h2>
-                    <div id="hotspots-chart" class="mini-chart"></div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>Seasonality (Hist vs Curr)</h2>
+                    </div>
+                    <div id="seasonality-chart" class="mini-chart"></div>
+                </div>
+            </section>
+
+            <!-- Middle Row -->
+            <section class="bottom-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>Anomalies & Extremes</h2>
+                    </div>
+                    <div id="anomaly-chart" class="bottom-chart"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>Hotspots Analysis</h2>
+                    </div>
+                    <div id="hotspots-chart" class="bottom-chart"></div>
                 </div>
             </section>
 
             <!-- Bottom Row -->
-            <section class="bottom-row">
+            <section class="bottom-row" style="margin-top: 20px;">
                 <div class="chart-card">
-                    <h2>Precipitation Trends</h2>
-                    <div id="precip-chart" class="bottom-chart"></div>
+                    <div class="chart-header">
+                        <h2>Regional Distribution</h2>
+                    </div>
+                    <div id="regional-chart" class="bottom-chart"></div>
                 </div>
                 <div class="chart-card">
-                    <h2>Humidity vs Wind</h2>
+                    <div class="chart-header">
+                        <h2>Conditions Correlation</h2>
+                    </div>
                     <div id="correlation-chart" class="bottom-chart"></div>
                 </div>
             </section>

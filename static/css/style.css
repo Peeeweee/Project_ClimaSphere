@@ -120,7 +120,7 @@ nav {
 /* Main Content */
 .main-content {
     padding: 30px 50px;
-    max-width: 1400px;
+    max-width: 1600px;
     margin: 0 auto;
     width: 100%;
 }
@@ -294,6 +294,16 @@ h1 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
+}
+
+.error-alert {
+    padding: 20px;
+    background: #ff424222;
+    border: 1px solid #ff4242;
+    color: #ff4242;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 14px;
 }
 
 /* Responsive adjustments */
